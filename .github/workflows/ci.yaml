@@ -23,7 +23,7 @@ jobs:
 
       - name: Install npm dependencies
         working-directory: frontend
-        run: npm --prefix frontend/package.json install
+        run: npm --prefix frontend/package-lock.json install
 
       - name: Run Linter
         working-directory: frontend
