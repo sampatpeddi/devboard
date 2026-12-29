@@ -1,0 +1,34 @@
+#goal : to deploy the build image from CI steps once the CI workflow is successed 
+
+name: CD Pipeline
+
+on:
+  workflow_run:
+    workflows: ["CI Pipeline"]
+    types:
+      - completed
+    branches:
+      - develop
+
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: copy example.env to .env
+        run: cp .env.example .env
+
+      - name: docker login
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: deploy the container with docker compose
+        run: |
+         docker-compose pull 
+         docker-compose up -d
