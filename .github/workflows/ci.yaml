@@ -1,34 +1,37 @@
+# Goal - I have to Lint, Build, Test the code for Frontend & Backend
+# then Push the images to DockerHub
 
 name: CI
 
 on:
   push:
-    branches:
-      - develop
+    branches: [develop]
 
 jobs:
   frontend:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
+      - name: Checkout Code
+        uses: actions/checkout@v7
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Setup NodeJS
+        uses: actions/setup-node@v6
         with:
-          node-version: "20"
+          node-version: '20'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install npm packages
+      - name: Install npm Packages
+        run: npm ci
         working-directory: frontend
-        run: npm install
 
       - name: Run Linter
-        working-directory: frontend
         run: npm run lint
+        working-directory: frontend
 
       - name: Run Tests
-        working-directory: frontend
         run: npm run test
+        working-directory: frontend
+
+      # Push frontend Docker image to DockerHub
