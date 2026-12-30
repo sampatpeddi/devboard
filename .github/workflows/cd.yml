@@ -30,5 +30,15 @@ jobs:
 
       - name: deploy the container with docker compose
         run: |
-         docker compose pull 
-         docker compose up -d
+          if docker info >/dev/null 2>&1; then
+            COMPOSE=(docker compose)
+          elif sudo -n docker info >/dev/null 2>&1; then
+            export DOCKER_CONFIG="${HOME}/.docker"
+            COMPOSE=(sudo -n --preserve-env=DOCKER_CONFIG docker compose)
+          else
+            echo "Docker daemon is unavailable and this runner cannot use it with sudo."
+            exit 1
+          fi
+
+          "${COMPOSE[@]}" pull
+          "${COMPOSE[@]}" up -d
